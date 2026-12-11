@@ -1,5 +1,6 @@
 # Run manually inside the runner, after attaching the desired tracing tools.
 $ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
 [void][IO.Directory]::CreateDirectory('./diagnostics')
 $installer = Join-Path $PWD 'diagnostics/installer.ps1'
 Invoke-WebRequest 'https://cli.moonbitlang.com/install/powershell.ps1' -OutFile $installer

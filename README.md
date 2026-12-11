@@ -2,6 +2,8 @@
 
 Minimal GitHub-hosted `windows-11-arm` runner for investigating the MoonBit Windows installer.
 
+After installing an SDK, `scripts/minimal-lock.ps1 -ToolchainRoot PATH_TO_SDK` probes whether a copied `moon.exe` can have its parent directory moved immediately after exiting.
+
 Run **Actions → Windows ARM debug → Run workflow**. Changes to the workflow or SSH setup also start a run. The job publishes an `ssh-connection` artifact before waiting, and prints its SSH configuration in the job summary.
 
 Only the SSH key listed in `debug/authorized_keys` can connect. Its private key is kept on the operator's computer, outside this repository. The relay's public host key is pinned in `debug/known_hosts`. The relay is the public upterm service; remote commands and file transfers require the authorized key. Repository credentials are not persisted by checkout.
