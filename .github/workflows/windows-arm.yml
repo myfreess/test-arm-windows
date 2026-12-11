@@ -1,0 +1,65 @@
+name: Windows ARM debug
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/windows-arm.yml
+      - scripts/start-debug.ps1
+      - debug/authorized_keys
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-arm-debug
+  cancel-in-progress: false
+
+jobs:
+  debug:
+    runs-on: windows-11-arm
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Show environment
+        run: |
+          [Runtime.InteropServices.RuntimeInformation]::OSDescription
+          [Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+          [Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture
+          $PSVersionTable | Format-Table
+
+      - name: Start SSH debug session
+        run: ./scripts/start-debug.ps1
+
+      - name: Publish connection details
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ssh-connection
+          path: diagnostics/
+          retention-days: 1
+
+      - name: Wait for debugging (create continue to finish)
+        run: |
+          try {
+            $deadline = (Get-Date).AddMinutes(45)
+            while ((Get-Date) -lt $deadline -and -not (Test-Path -LiteralPath ./continue)) {
+              Start-Sleep -Seconds 10
+            }
+          } finally {
+            & "$env:RUNNER_TEMP/upterm/upterm.exe" session stop arm-debug
+          }
+
+      - name: Save diagnostic output
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: diagnostics
+          path: diagnostics/
+          retention-days: 7
